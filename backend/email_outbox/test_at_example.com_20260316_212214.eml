@@ -1,0 +1,27 @@
+Subject: FinShield AI - Your Requested Report (test.csv)
+From:
+To: test@example.com
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============1111228259644888100=="
+
+--===============1111228259644888100==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hello,
+
+Please find attached the report you requested from the FinShield AI Analytics=
+ Dashboard: test.csv
+
+Best regards,
+The FinShield AI System
+
+--===============1111228259644888100==
+Content-Type: text/csv
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="test.csv"
+MIME-Version: 1.0
+
+SGVsbG8=
+
+--===============1111228259644888100==--
