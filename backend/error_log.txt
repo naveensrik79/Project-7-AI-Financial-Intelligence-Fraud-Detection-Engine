@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "C:\Users\navee\Desktop\FraudDetection\backend\debug_email.py", line 4, in <module>
+    EmailService.send_report('test@domain.com', 'test.pdf', 'application/pdf', 'JVBERi0xLjQKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMCBSL0ZpbHRlci9GbGF0ZURlY29kZT4+')
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\navee\Desktop\FraudDetection\backend\app\services\email_service.py", line 16, in send_report
+    smtp_host = os.getenv("SMTP_HOST", "127.0.0.1")
+                ^^
+UnboundLocalError: cannot access local variable 'os' where it is not associated with a value

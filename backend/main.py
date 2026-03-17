@@ -21,3 +21,8 @@ app.include_router(api_router, prefix="/api/v1")
 @app.get("/health")
 def health_check():
     return {"status": "ok"}
+
+@app.on_event("startup")
+def startup_event():
+    from app.services.analytics_service import AnalyticsService
+    AnalyticsService.init_scheduler()

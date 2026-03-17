@@ -1,4 +1,8 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, HTTPException
+import logging
+
+logger = logging.getLogger(__name__)
+from sqlalchemy.ext.asyncio import AsyncSession
 from typing import List
 from app.schemas.analytics import (
     DashboardOverview,
@@ -14,48 +18,94 @@ from app.schemas.analytics import (
     LocalOpenRequest
 )
 from app.services.analytics_service import AnalyticsService
+from app.db.database import get_db
 
 router = APIRouter()
 
 @router.get("/overview", response_model=DashboardOverview)
-def get_dashboard_overview():
-    return AnalyticsService.get_dashboard_overview()
+async def get_dashboard_overview(session: AsyncSession = Depends(get_db)):
+    try:
+        return await AnalyticsService.get_dashboard_overview(session)
+    except Exception as e:
+        logger.error(f"Error fetching dashboard overview: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch dashboard overview data.")
 
 @router.get("/fraud-trends", response_model=List[FraudTrendDataPoint])
-def get_fraud_trends(period: str = Query("daily", description="hourly, daily, weekly, monthly")):
-    return AnalyticsService.get_fraud_trends(period)
+async def get_fraud_trends(period: str = Query("daily", description="hourly, daily, weekly, monthly"), session: AsyncSession = Depends(get_db)):
+    try:
+        return await AnalyticsService.get_fraud_trends(session, period)
+    except Exception as e:
+        logger.error(f"Error fetching fraud trends: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch fraud trend data.")
 
 @router.get("/transaction-volume", response_model=TransactionVolumeData)
-def get_transaction_volume():
-    return AnalyticsService.get_transaction_volume()
+async def get_transaction_volume(session: AsyncSession = Depends(get_db)):
+    try:
+        return await AnalyticsService.get_transaction_volume(session)
+    except Exception as e:
+        logger.error(f"Error fetching transaction volumes: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch transaction volume data.")
 
 @router.get("/geographic", response_model=List[GeographicHeatmapPoint])
-def get_geographic_heatmap():
-    return AnalyticsService.get_geographic_heatmap()
+async def get_geographic_heatmap(session: AsyncSession = Depends(get_db)):
+    try:
+        return await AnalyticsService.get_geographic_heatmap(session)
+    except Exception as e:
+        logger.error(f"Error fetching geographic heatmap: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch geographic heatmap data.")
 
 @router.get("/model-performance", response_model=List[ModelPerformanceMetric])
-def get_model_performance():
-    return AnalyticsService.get_model_performance()
+async def get_model_performance(session: AsyncSession = Depends(get_db)):
+    try:
+        return await AnalyticsService.get_model_performance(session)
+    except Exception as e:
+        logger.error(f"Error fetching model performance: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch model performance metrics.")
 
 @router.get("/rule-effectiveness", response_model=List[RuleEffectiveness])
-def get_rule_effectiveness():
-    return AnalyticsService.get_rule_effectiveness()
+async def get_rule_effectiveness(session: AsyncSession = Depends(get_db)):
+    try:
+        return await AnalyticsService.get_rule_effectiveness(session)
+    except Exception as e:
+        logger.error(f"Error fetching rule effectiveness: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to fetch rule effectiveness details.")
 
 @router.post("/reports/generate")
-def generate_report(request: ReportRequest):
-    return AnalyticsService.generate_report(request)
+async def generate_report(request: ReportRequest, session: AsyncSession = Depends(get_db)):
+    try:
+        return await AnalyticsService.generate_report(session, request)
+    except Exception as e:
+        logger.error(f"Error generating report: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to generate the requested report.")
 
 @router.post("/reports/schedule")
-def schedule_report(task: ScheduledReportTask):
-    return AnalyticsService.schedule_report(task)
+async def schedule_report(task: ScheduledReportTask, session: AsyncSession = Depends(get_db)):
+    try:
+        return await AnalyticsService.schedule_report(session, task)
+    except Exception as e:
+        logger.error(f"Error scheduling report: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to schedule the specific report task.")
 
 @router.get("/reports/schedule", response_model=List[ScheduledReportResponse])
-def get_scheduled_reports():
-    return AnalyticsService.get_scheduled_reports()
+async def get_scheduled_reports(session: AsyncSession = Depends(get_db)):
+    try:
+        return await AnalyticsService.get_scheduled_reports(session)
+    except Exception as e:
+        logger.error(f"Error fetching scheduled reports list: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to list scheduled reports.")
 
 @router.post("/reports/email")
 def email_report(request: EmailReportRequest):
-    return AnalyticsService.email_report(request)
+    try:
+        res = AnalyticsService.email_report(request)
+        if not res.get("success"):
+            raise HTTPException(status_code=500, detail=res.get("message", "Email dispatch failed"))
+        return res
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Unhandled error in email_report endpoint: {str(e)}")
+        raise HTTPException(status_code=500, detail="Internal server error attempting to dispatch email.")
 
 @router.post("/reports/local_open")
 def local_open_file(request: LocalOpenRequest):

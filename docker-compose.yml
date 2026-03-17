@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: finshield-frontend
+    ports:
+      - "3001:3001"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://backend:8000
+    depends_on:
+      - backend
+    networks:
+      - finshield-network
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: finshield-postgres
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=finshield
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - finshield-network
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: finshield-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - SMTP_HOST=127.0.0.1
+      - SMTP_PORT=1025
+      - DATABASE_URL=postgresql+asyncpg://postgres:postgres@postgres:5432/finshield
+    depends_on:
+      - postgres
+    networks:
+      - finshield-network
+    restart: unless-stopped
+
+networks:
+  finshield-network:
+    driver: bridge
+
+volumes:
+  postgres_data:

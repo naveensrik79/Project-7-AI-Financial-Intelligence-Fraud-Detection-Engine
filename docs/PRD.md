@@ -77,6 +77,13 @@ FinShield AI is a production-grade, real-time system that detects fraud, assesse
 - **F7.7** Custom report builder (metrics, date range, filters → PDF/CSV).
 - **F7.8** Scheduled reports (daily/weekly/monthly, email).
 
+#### F7 Non-Functional Requirements
+- **Performance:** Transaction scoring <200ms P95; ML inference <10ms per model; API read <100ms P95, write <500ms P95; 1,000 TPS sustained; 10,000 concurrent WebSocket connections.
+- **Scalability:** Azure Container Apps (2–20 replicas); connection pooling; Redis cluster; Event Hub partitioning; DB partitioning (transactions, audit by month).
+- **Reliability:** 99.9% uptime; health checks; circuit breaker; graceful degradation (rules-only if ML down); DLQ after 3 retries; PITR 35 days; 6-hour backups.
+- **Security:** Encrypt at rest (AES-256) and in transit (TLS 1.3); Azure Key Vault; managed identities; WAF; rate limits; PII masking; SOC 2, PCI DSS, GDPR considerations.
+- **Observability:** structlog → Log Analytics; OpenTelemetry → Application Insights; custom metrics; alert rules (error rate, latency, fraud rate, model drift).
+
 ### F8: Entity Management (Customer/Merchant 360)
 - **F8.1** Entity list: search, filter by type, risk level, KYC, watchlist.
 - **F8.2** Entity 360: profile, risk breakdown, transactions, alerts, cases, behavioral profile, network.

@@ -252,4 +252,41 @@ This document summarizes the core tables. Implement with Alembic migrations; ali
 
 ---
 
+## scheduled_reports
+
+| Column | Type | Constraints |
+|--------|------|-------------|
+| id | UUID | PK |
+| name | VARCHAR(255) | NOT NULL |
+| created_by | UUID | FK → users(id) |
+| report_type | ENUM('dashboard_summary','fraud_trends','rule_effectiveness','transaction_volume','geography','custom') | NOT NULL |
+| configuration | JSONB | NOT NULL (Stores metrics, filters, and date ranges) |
+| format | ENUM('csv','pdf') | NOT NULL |
+| frequency | ENUM('daily','weekly','monthly') | NOT NULL |
+| recipients | VARCHAR[] | Array of email addresses |
+| is_active | BOOLEAN | default TRUE |
+| last_run_at | TIMESTAMPTZ | NULLABLE |
+| next_run_at | TIMESTAMPTZ | NULLABLE |
+| created_at | TIMESTAMPTZ | default NOW() |
+| updated_at | TIMESTAMPTZ | default NOW() |
+
+---
+
+## report_executions
+
+| Column | Type | Constraints |
+|--------|------|-------------|
+| id | UUID | PK |
+| scheduled_report_id | UUID | FK → scheduled_reports(id), NULLABLE |
+| executed_by | UUID | FK → users(id), NULLABLE (System if scheduled) |
+| format | ENUM('csv','pdf') | NOT NULL |
+| status | ENUM('pending','processing','completed','failed') | NOT NULL |
+| file_url | VARCHAR(1024) | NULLABLE (Blob storage reference) |
+| execution_time_ms | INTEGER | NULLABLE |
+| error_message | TEXT | NULLABLE |
+| created_at | TIMESTAMPTZ | default NOW() |
+
+---
+
 *For ORM definitions and repositories see backend/app/models/ and backend/app/db/.*
+
