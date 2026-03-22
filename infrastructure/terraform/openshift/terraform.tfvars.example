@@ -1,0 +1,27 @@
+# FinShield AI — OpenShift / Kubernetes example variable values
+# Copy to terraform.tfvars
+
+environment = "dev"
+
+# Cluster connection
+cluster_api_url        = "https://api.ocp4.example.com:6443"
+cluster_token          = "sha256~REPLACE-WITH-REAL-TOKEN"
+cluster_ca_cert_base64 = "REPLACE-WITH-BASE64-CA-CERT"
+cluster_domain         = "apps.ocp4.example.com"
+
+# Container images (replace with your registry)
+backend_image  = "registry.example.com/finshield/backend:latest"
+frontend_image = "registry.example.com/finshield/frontend:latest"
+
+# Application secrets
+database_url = "postgresql+asyncpg://finshieldadmin:CHANGE-ME@postgres-host:5432/finshield"
+redis_url    = "redis://:CHANGE-ME@redis-host:6379/0"
+jwt_secret   = "CHANGE-ME-use-openssl-rand-hex-32-output"
+
+# Scaling
+backend_replicas     = 2
+backend_max_replicas = 10
+frontend_replicas    = 2
+
+# Storage — OpenShift CephFS for ReadWriteMany
+storage_class_name = "ocs-storagecluster-cephfs"

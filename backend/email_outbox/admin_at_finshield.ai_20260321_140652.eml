@@ -1,0 +1,16 @@
+From: alerts@finshield.local
+To: admin@finshield.ai
+Subject: Alert escalated: High Risk Detected
+Content-Type: text/plain; charset=utf-8
+
+Alert df8106cf-3b2c-4690-b5fe-9d861c9cef0b (high) event=escalated. Reason: Manual escalation from dashboard review
+
+{
+  "event": "escalated",
+  "alert_id": "df8106cf-3b2c-4690-b5fe-9d861c9cef0b",
+  "severity": "high",
+  "status": "escalated",
+  "transaction_id": "f55ceed3-9bba-4a19-a7ff-98eb4d87fd44",
+  "entity_id": "394d1b7d-289b-4247-9f1a-b33749a4c337",
+  "escalation_reason": "Manual escalation from dashboard review"
+}

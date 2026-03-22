@@ -27,15 +27,17 @@ class Entity(Base):
     
     id = Column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     external_id = Column(String(255), unique=True)
-    entity_type = Column(Enum(EntityType), nullable=False)
+    entity_type = Column(Enum(EntityType, name="entity_type_enum"), nullable=False)
     name = Column(String(255), nullable=False)
     email = Column(String(255))
     phone = Column(String(50))
     country_code = Column(String(2), index=True)
     risk_score = Column(Numeric(5, 4), default=0.0, index=True)
-    risk_level = Column(Enum(RiskLevel), default=RiskLevel.low)
+    risk_level = Column(Enum(RiskLevel, name="risk_level_enum_ent"), default=RiskLevel.low)
     is_watchlisted = Column(Boolean, default=False)
-    kyc_status = Column(Enum(KYCStatus), default=KYCStatus.pending)
-    metadata_info = Column(JSON)  # 'metadata' is reserved in SQLAlchemy Base
-    created_at = Column(DateTime(timezone=True), default=datetime.datetime.utcnow, index=True)
+    kyc_status = Column(Enum(KYCStatus, name="kyc_status_enum"), default=KYCStatus.pending)
+    # SQLAlchemy reserves the attribute name `metadata`, so we keep the DB column name `metadata`
+    # while exposing it as `metadata_json` in Python.
+    metadata_json = Column("metadata", JSON)
+    created_at = Column(DateTime(timezone=True), default=datetime.datetime.utcnow)
     updated_at = Column(DateTime(timezone=True), default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)

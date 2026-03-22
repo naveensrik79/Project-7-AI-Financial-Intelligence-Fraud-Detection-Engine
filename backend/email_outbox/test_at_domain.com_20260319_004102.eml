@@ -1,0 +1,28 @@
+Subject: FinShield AI - Your Requested Report (test.pdf)
+From: reports@finshield-analytics.com
+To: test@domain.com
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============4625198495741607493=="
+
+--===============4625198495741607493==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hello,
+
+Please find attached the report you requested from the FinShield AI Analytics=
+ Dashboard: test.pdf
+
+Best regards,
+The FinShield AI System
+
+--===============4625198495741607493==
+Content-Type: application/pdf
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="test.pdf"
+MIME-Version: 1.0
+
+JVBERi0xLjQKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMCBSL0ZpbHRlci9GbGF0ZURl
+Y29kZT4+
+
+--===============4625198495741607493==--

@@ -1,0 +1,45 @@
+{
+  "csv_status": 200,
+  "csv_filename": "FinShield_Report_20260321152721.csv",
+  "csv_b64_len": 7112,
+  "pdf_status": 200,
+  "pdf_filename": "FinShield_Report_20260321152723.pdf",
+  "pdf_b64_len": 7120,
+  "email_and_schedule_results": [
+    {
+      "email": "qa@example.com",
+      "status": 200,
+      "body": {
+        "success": true,
+        "message": "Cloud Native Delivery: System spooled report for qa@example.com locally."
+      }
+    },
+    {
+      "email": "ops@gmail.com",
+      "status": 200,
+      "body": {
+        "success": true,
+        "message": "Cloud Native Delivery: System spooled report for ops@gmail.com locally."
+      }
+    },
+    {
+      "schedule_daily": 500,
+      "resp": {
+        "detail": "Failed to schedule the specific report task."
+      }
+    },
+    {
+      "schedule_weekly": 500,
+      "resp": {
+        "detail": "Failed to schedule the specific report task."
+      }
+    },
+    {
+      "schedule_monthly": 500,
+      "resp": {
+        "detail": "Failed to schedule the specific report task."
+      }
+    }
+  ],
+  "schedule_count": 6
+}

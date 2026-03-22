@@ -1,0 +1,29 @@
+Subject: FinShield AI - Your Requested Report
+ (FinShield_Fraud_Trends_Report_20250317.csv)
+From: reports@finshield-analytics.com
+To: test@finshield.local
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============0219338022175225165=="
+
+--===============0219338022175225165==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hello,
+
+Please find attached the report you requested from the FinShield AI Analytics=
+ Dashboard: FinShield_Fraud_Trends_Report_20250317.csv
+
+Best regards,
+The FinShield AI System
+
+--===============0219338022175225165==
+Content-Type: text/csv
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment;
+ filename="FinShield_Fraud_Trends_Report_20250317.csv"
+MIME-Version: 1.0
+
+RGF0ZSxGcmF1ZCBDb3VudAoyMDI1LTAxLTAxLDEwCg==
+
+--===============0219338022175225165==--

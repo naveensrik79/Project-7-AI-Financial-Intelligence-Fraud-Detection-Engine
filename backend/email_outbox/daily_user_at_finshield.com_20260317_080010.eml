@@ -1,0 +1,31 @@
+Subject: FinShield AI - Your Requested Report
+ (FinShield_Automated_Daily_Report_20260317.csv)
+From: reports@finshield-analytics.com
+To: daily_user@finshield.com
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============7491716309433748954=="
+
+--===============7491716309433748954==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hello,
+
+Please find attached the report you requested from the FinShield AI Analytics=
+ Dashboard: FinShield_Automated_Daily_Report_20260317.csv
+
+Best regards,
+The FinShield AI System
+
+--===============7491716309433748954==
+Content-Type: text/csv
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment;
+ filename="FinShield_Automated_Daily_Report_20260317.csv"
+MIME-Version: 1.0
+
+RGF0ZSxUcmFuc2FjdGlvbiBWb2x1bWUsRnJhdWQgQ291bnQKMjAyNi0wMy0xMSwxODUzLDE2CjIw
+MjYtMDMtMTIsMTY1NCwxOAoyMDI2LTAzLTEzLDE0MTIsOAoyMDI2LTAzLTE0LDE4MTQsMjAKMjAy
+Ni0wMy0xNSwxNTg4LDExCjIwMjYtMDMtMTYsMTcyMywyMAoyMDI2LTAzLTE3LDE2NTcsMTAK
+
+--===============7491716309433748954==--

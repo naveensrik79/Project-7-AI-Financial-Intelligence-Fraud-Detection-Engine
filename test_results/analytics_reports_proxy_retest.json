@@ -1,0 +1,38 @@
+{
+  "schedule": [
+    {
+      "f": "daily",
+      "status": 200,
+      "body": {
+        "status": "scheduled",
+        "message": "Report scheduled for daily delivery to 2 recipients.",
+        "task_id": "d17b7955-d254-4e21-927c-0f3a43b6f22b"
+      }
+    },
+    {
+      "f": "weekly",
+      "status": 200,
+      "body": {
+        "status": "scheduled",
+        "message": "Report scheduled for weekly delivery to 2 recipients.",
+        "task_id": "06955735-7089-48f5-b12e-a3d2601d5680"
+      }
+    },
+    {
+      "f": "monthly",
+      "status": 200,
+      "body": {
+        "status": "scheduled",
+        "message": "Report scheduled for monthly delivery to 2 recipients.",
+        "task_id": "aacd056e-1812-4a39-8165-336618f69dfa"
+      }
+    }
+  ],
+  "csv": 200,
+  "pdf": 200,
+  "email_csv": 200,
+  "email_pdf": 200,
+  "schedule_count": 9,
+  "csv_len": 6240,
+  "pdf_len": 7136
+}

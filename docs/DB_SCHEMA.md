@@ -21,9 +21,45 @@ This document summarizes the core tables. Implement with Alembic migrations; ali
 | is_active | BOOLEAN | default TRUE |
 | mfa_enabled | BOOLEAN | default FALSE |
 | mfa_secret | VARCHAR(255) | NULLABLE |
+| phone | VARCHAR(50) | NULLABLE |
 | last_login_at | TIMESTAMPTZ | NULLABLE |
+| failed_login_count | INTEGER | NOT NULL, default 0 |
+| locked_until | TIMESTAMPTZ | NULLABLE |
+| azure_oid | VARCHAR(255) | NULLABLE; partial UNIQUE index where not null |
 | created_at | TIMESTAMPTZ | default NOW() |
 | updated_at | TIMESTAMPTZ | default NOW() |
+
+---
+
+## password_history
+
+| Column | Type | Constraints |
+|--------|------|-------------|
+| id | UUID | PK |
+| user_id | UUID | FK → users(id), NOT NULL |
+| password_hash | VARCHAR(255) | NOT NULL |
+| created_at | TIMESTAMPTZ | default NOW() |
+
+Stores recent password hashes to prevent reuse (trim to last N in application layer).
+
+---
+
+## api_keys
+
+| Column | Type | Constraints |
+|--------|------|-------------|
+| id | UUID | PK |
+| user_id | UUID | FK → users(id), NOT NULL (owner / service identity) |
+| name | VARCHAR(255) | NOT NULL |
+| key_prefix | VARCHAR(32) | NOT NULL |
+| key_hash | VARCHAR(128) | NOT NULL, UNIQUE |
+| scopes | JSONB | NOT NULL, default [] |
+| created_by | UUID | FK → users(id), NULLABLE |
+| revoked_at | TIMESTAMPTZ | NULLABLE |
+| expires_at | TIMESTAMPTZ | NULLABLE |
+| created_at | TIMESTAMPTZ | default NOW() |
+
+Plaintext key format: `fsk.<id>.<secret>` (shown once on create).
 
 ---
 
@@ -220,18 +256,47 @@ This document summarizes the core tables. Implement with Alembic migrations; ali
 
 ---
 
+## audit_logs_archive
+
+| Column | Type | Constraints |
+|--------|------|-------------|
+| id | UUID | PK |
+| user_id | UUID | FK → users(id), NULLABLE |
+| action | VARCHAR(100) | NOT NULL |
+| resource_type | VARCHAR(100) | NOT NULL |
+| resource_id | UUID | NULLABLE |
+| details | JSONB | NULLABLE |
+| ip_address | INET | NULLABLE |
+| user_agent | TEXT | NULLABLE |
+| created_at | TIMESTAMPTZ | default NOW() |
+
+**Partitioning:** (Optional) archive strategy for older audit log data; configured via Alembic migration `0014_f14_audit_logs_archive`.
+
+---
+
 ## notifications
 
 | Column | Type | Constraints |
 |--------|------|-------------|
 | id | UUID | PK |
-| user_id | UUID | FK → users(id) |
+| user_id | UUID | FK → users(id), NULLABLE |
 | type | ENUM('fraud_alert','case_update','system','rule_trigger','model_update') | NOT NULL |
 | title | VARCHAR(255) | NOT NULL |
 | message | TEXT | NOT NULL |
 | is_read | BOOLEAN | default FALSE |
 | metadata | JSONB | NULLABLE |
 | created_at | TIMESTAMPTZ | default NOW() |
+
+---
+
+## user_notification_preferences
+
+| Column | Type | Constraints |
+|--------|------|-------------|
+| user_id | UUID | PK, FK → users(id) |
+| enabled_events | JSONB | NULLABLE (if null/empty => inherit system defaults) |
+| severity_channels | JSONB | NULLABLE (if null => inherit system defaults) |
+| updated_at | TIMESTAMPTZ | default NOW() |
 
 ---
 

@@ -1,0 +1,16 @@
+From: alerts@finshield.local
+To: admin@finshield.ai
+Subject: Alert escalated: High Risk Detected
+Content-Type: text/plain; charset=utf-8
+
+Alert bf1bba0a-9405-40b9-860f-52a6bf1908bf (critical) event=escalated. Reason: test
+
+{
+  "event": "escalated",
+  "alert_id": "bf1bba0a-9405-40b9-860f-52a6bf1908bf",
+  "severity": "critical",
+  "status": "escalated",
+  "transaction_id": "a553f915-1c1b-4b94-a939-4214dc57c9f3",
+  "entity_id": "48d0717d-c075-4101-999b-cbf50a02cf04",
+  "escalation_reason": "test"
+}

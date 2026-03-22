@@ -1,12 +1,121 @@
-import pytest
-from fastapi.testclient import TestClient
-from app.api.router import api_router
+from __future__ import annotations
+
 from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from app.api.dependencies import get_current_principal
+from app.api.router import api_router
 from app.services.analytics_service import AnalyticsService
+
+_scheduled_reports_store: list[dict] = []
+
+
+async def mock_get_dashboard_overview(_session) -> dict:
+    return {
+        "transactions_today": 1000,
+        "transactions_week": 7000,
+        "transactions_month": 30000,
+        "fraud_rate": 0.02,
+        "alert_count": 12,
+        "avg_fraud_score": 0.41,
+        "top_risk_entities": [{"id": "ent-1", "name": "Acme", "risk_score": 0.93}],
+    }
+
+
+async def mock_get_fraud_trends(_session, period: str) -> list[dict]:
+    return [{"timestamp": "2026-03-01", "fraud_count": 5, "legitimate_count": 95}]
+
+
+async def mock_get_transaction_volume(_session) -> dict:
+    return {"by_channel": {"wire": 1200}, "by_status": {"completed": 1180, "flagged": 20}}
+
+
+async def mock_get_geographic_heatmap(_session) -> list[dict]:
+    return [{"country_code": "US", "transaction_count": 100, "fraud_count": 2}]
+
+
+async def mock_get_model_performance(_session) -> list[dict]:
+    return [
+        {
+            "model_name": "fraud_classifier_xgb",
+            "accuracy": 0.9,
+            "precision": 0.85,
+            "recall": 0.8,
+            "f1_score": 0.82,
+        }
+    ]
+
+
+async def mock_get_rule_effectiveness(_session) -> list[dict]:
+    return [{"rule_name": "High Velocity Transfer", "hit_count": 120, "false_positive_rate": 0.05}]
+
+
+async def mock_generate_report(_session, _request) -> dict:
+    return {
+        "status": "success",
+        "message": "ok",
+        "download_url": "mock-download-url",
+        "filename": "FinShield_Report_mock.csv",
+        "content_type": "text/csv",
+        "base64_content": "",
+    }
+
+
+async def mock_schedule_report(_session, task) -> dict:
+    report_id = "task-1"
+    _scheduled_reports_store.append(
+        {
+            "id": report_id,
+            "frequency": task.frequency,
+            "email_recipients": task.email_recipients,
+            "status": "active",
+        }
+    )
+    return {"status": "scheduled", "task_id": report_id, "message": "scheduled"}
+
+
+async def mock_get_scheduled_reports(_session) -> list[dict]:
+    return [
+        {
+            "id": r["id"],
+            "frequency": r["frequency"],
+            "email_recipients": r["email_recipients"],
+            "status": r["status"],
+            "created_at": "2026-03-17T00:00:00Z",
+        }
+        for r in _scheduled_reports_store
+    ]
+
+
+# Patch AnalyticsService methods so unit tests do not depend on a live database.
+AnalyticsService.get_dashboard_overview = staticmethod(mock_get_dashboard_overview)
+AnalyticsService.get_fraud_trends = staticmethod(mock_get_fraud_trends)
+AnalyticsService.get_transaction_volume = staticmethod(mock_get_transaction_volume)
+AnalyticsService.get_geographic_heatmap = staticmethod(mock_get_geographic_heatmap)
+AnalyticsService.get_model_performance = staticmethod(mock_get_model_performance)
+AnalyticsService.get_rule_effectiveness = staticmethod(mock_get_rule_effectiveness)
+AnalyticsService.generate_report = staticmethod(mock_generate_report)
+AnalyticsService.schedule_report = staticmethod(mock_schedule_report)
+AnalyticsService.get_scheduled_reports = staticmethod(mock_get_scheduled_reports)
+
 
 # Create a clean app instance for testing
 app = FastAPI()
 app.include_router(api_router, prefix="/api/v1")
+
+
+async def _test_principal() -> dict:
+    return {
+        "auth": "jwt",
+        "id": "00000000-0000-0000-0000-000000000099",
+        "email": "analyst@test.local",
+        "role": "analyst",
+        "scopes": [],
+        "api_key_id": None,
+    }
+
+
+app.dependency_overrides[get_current_principal] = _test_principal
 client = TestClient(app)
 
 def test_get_dashboard_overview():
@@ -68,8 +177,7 @@ def test_generate_report():
     assert "download_url" in data
 
 def test_schedule_report():
-    # Clear the in-memory array for clean test
-    AnalyticsService._scheduled_reports = []
+    _scheduled_reports_store.clear()
     
     payload = {
         "frequency": "daily",

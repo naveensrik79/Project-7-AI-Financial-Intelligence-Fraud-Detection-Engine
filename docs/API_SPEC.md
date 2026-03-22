@@ -11,16 +11,53 @@ This document summarizes the FastAPI backend API. For full detail see OpenAPI/Sw
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST | `/auth/login` | Login with email/password → JWT |
+| POST | `/auth/login` | Login with email/password → `{access_token, refresh_token}` or `{mfa_required: true, mfa_token}` when MFA is enabled |
+| POST | `/auth/login/mfa` | Complete login with `mfa_token` + TOTP `code` → access + refresh |
 | POST | `/auth/register` | Register new user (admin only) |
 | POST | `/auth/refresh` | Refresh access token |
 | POST | `/auth/logout` | Revoke refresh token |
+| POST | `/auth/logout-all` | Revoke **all** refresh tokens for the current user (JWT only) |
 | POST | `/auth/forgot-password` | Send password reset email |
 | POST | `/auth/reset-password` | Reset password with token |
-| GET | `/auth/me` | Current user profile |
-| PUT | `/auth/me` | Update current user profile |
+| POST | `/auth/azure` | Exchange Azure AD **ID token** for FinShield access + refresh (requires server config) |
+| GET | `/auth/me` | Current user profile (JWT only) |
+| PUT | `/auth/me/password` | Change password (JWT only; policy + history enforced) |
 | POST | `/auth/mfa/enable` | Enable MFA |
 | POST | `/auth/mfa/verify` | Verify MFA token |
+
+**Headers**
+
+- `Authorization: Bearer <access_token>` — interactive users.
+- `X-API-Key: fsk.<uuid>.<secret>` — system integrations; scopes are enforced per route (see below).
+
+**API keys (admin)**
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api-keys` | Create key (returns plaintext **once**); body: `name`, `scopes[]`, optional `user_id` (owner) |
+| GET | `/api-keys` | List keys (optional `?user_id=`); never returns secret |
+| DELETE | `/api-keys/{key_id}` | Revoke key |
+
+**Users (admin)**
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/users/{user_id}/sessions/revoke` | Revoke all refresh sessions for a user |
+
+**Password policy:** minimum 12 characters; upper, lower, digit, and symbol required. Last N hashes stored in `password_history` (cannot reuse recent passwords).
+
+**Account lockout:** after configurable failed attempts (default 5), account locked for configurable minutes (default 30); login returns generic 401.
+
+### RBAC matrix (summary)
+
+| Role | Typical access |
+|------|----------------|
+| **admin** | Users, API keys, settings write, ML promote/retire/retrain, watchlist external sync |
+| **analyst** | Full read; create/update rules, watchlists, alerts, cases, transactions ingest |
+| **investigator** | Broad read; mutate alerts/cases only when **assigned** (or unassigned pickup for assign) |
+| **viewer** | Read-only analytics, transactions, entities, alerts, cases, rules, etc.; no mutating writes |
+
+**API key scopes (examples):** `transactions:read`, `transactions:write`, `alerts:read`, `alerts:write`, `cases:read`, `cases:write`, `rules:read`, `rules:write`, `entities:read`, `entities:write`, `watchlists:read`, `watchlists:write`, `analytics:read`, `analytics:write`, `risk:read`, `risk:write`, `network:read`, `network:write`, `models:read`, `notifications:read`, `webhooks:read`, `webhooks:write`, `audit:read`, or `*` for all **scoped** data operations. API keys **cannot** use admin-only JWT routes (`/api-keys`, `/users/.../sessions/revoke`, `/settings` PUT, `/models/.../promote|retire`, `/models/retrain`, `/watchlists/sync-external`).
 
 ---
 
@@ -172,6 +209,19 @@ This document summarizes the FastAPI backend API. For full detail see OpenAPI/Sw
 | GET | `/audit` | List audit logs (paginated) |
 | GET | `/audit/export` | Export audit logs |
 
+### Audit Log Filters
+
+The following query parameters are supported by both `GET /audit` and `GET /audit/export`:
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `user_id` | `uuid` | Filter by the audited user (nullable for system events) |
+| `action` | `string` | Filter by action verb (e.g. `system.model_prediction`, `auth.login`) |
+| `resource_type` | `string` | Filter by resource type (e.g. `transaction`, `fraud_alert`, `settings`) |
+| `resource_id` | `uuid` | Filter by specific resource id |
+| `date_from` | `datetime` | ISO-8601 lower bound on `created_at` |
+| `date_to` | `datetime` | ISO-8601 upper bound on `created_at` |
+
 ---
 
 ## System
@@ -189,7 +239,25 @@ This document summarizes the FastAPI backend API. For full detail see OpenAPI/Sw
 
 ---
 
+## Notifications
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/notifications` | List notifications (paginated) |
+| PUT | `/notifications/{id}/read` | Mark a single notification as read (principal-scoped) |
+| GET | `/notifications/unread-count` | Unread notification count for the authenticated principal |
+| PUT | `/notifications/read-all` | Mark all notifications for the authenticated principal as read |
+| GET | `/notifications/preferences` | Get authenticated user's notification preferences (defaults if unset) |
+| PUT | `/notifications/preferences` | Update authenticated user's notification preferences |
+
+---
+
 ## Webhooks
+
+**Runtime delivery contract (outbound):**
+- Outbound webhook request body is JSON: `{ "event": "<event>", "data": { ... } }`
+- Webhook requests include `X-FinShield-Signature` header computed as `HMAC-SHA256(secret, body_bytes)` over the exact JSON body bytes.
+  - JSON serialization uses sorted keys with compact separators for deterministic signatures.
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|

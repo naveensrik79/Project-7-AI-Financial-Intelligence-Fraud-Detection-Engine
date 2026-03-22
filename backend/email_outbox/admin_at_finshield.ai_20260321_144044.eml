@@ -1,0 +1,15 @@
+From: alerts@finshield.local
+To: admin@finshield.ai
+Subject: Alert new_alert: Fraud suspicion detected
+Content-Type: text/plain; charset=utf-8
+
+Alert be5215aa-e62d-4aa9-872e-01deddb65154 (high) event=new_alert.
+
+{
+  "event": "new_alert",
+  "alert_id": "be5215aa-e62d-4aa9-872e-01deddb65154",
+  "severity": "high",
+  "status": "open",
+  "transaction_id": "316d9b05-262d-4882-b319-58eadd1a47cb",
+  "entity_id": "443c4cc3-25ad-4380-8714-b22f545ff4b0"
+}

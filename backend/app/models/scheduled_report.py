@@ -1,4 +1,5 @@
 from sqlalchemy import Column, String, Enum, DateTime, Boolean, JSON, ForeignKey, Integer, Text, Uuid
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import relationship
 import uuid
 import datetime
@@ -35,11 +36,11 @@ class ScheduledReportTask(Base):
     name = Column(String(255), nullable=False)
     created_by = Column(Uuid(as_uuid=True), nullable=True) # Optional for now
     
-    report_type = Column(Enum(ReportType), nullable=False)
+    report_type = Column(Enum(ReportType, name="reporttype"), nullable=False)
     configuration = Column(JSON, nullable=False)
-    format = Column(Enum(ReportFormat), nullable=False)
-    frequency = Column(Enum(ReportFrequency), nullable=False)
-    recipients = Column(JSON)
+    format = Column(Enum(ReportFormat, name="reportformat"), nullable=False)
+    frequency = Column(Enum(ReportFrequency, name="reportfrequency"), nullable=False)
+    recipients = Column(ARRAY(String))
     
     is_active = Column(Boolean, default=True)
     last_run_at = Column(DateTime(timezone=True))
@@ -54,8 +55,8 @@ class ScheduledReportExecution(Base):
     scheduled_report_id = Column(Uuid(as_uuid=True), ForeignKey("scheduled_reports.id"))
     executed_by = Column(Uuid(as_uuid=True), nullable=True)
     
-    format = Column(Enum(ReportFormat), nullable=False)
-    status = Column(Enum(ExecutionStatus), nullable=False)
+    format = Column(Enum(ReportFormat, name="reportformat"), nullable=False)
+    status = Column(Enum(ExecutionStatus, name="executionstatus"), nullable=False)
     
     file_url = Column(String(1024))
     execution_time_ms = Column(Integer)

@@ -34,9 +34,9 @@ class FraudAlert(Base):
     transaction_id = Column(Uuid(as_uuid=True), ForeignKey("transactions.id"), nullable=False)
     entity_id = Column(Uuid(as_uuid=True), ForeignKey("entities.id"), nullable=True)
     
-    alert_type = Column(Enum(AlertType), nullable=False, index=True)
-    severity = Column(Enum(AlertSeverity), nullable=False)
-    status = Column(Enum(AlertStatus), nullable=False, default=AlertStatus.open, index=True)
+    alert_type = Column(Enum(AlertType, name="alert_type_enum"), nullable=False, index=True)
+    severity = Column(Enum(AlertSeverity, name="alert_severity_enum"), nullable=False)
+    status = Column(Enum(AlertStatus, name="alert_status_enum"), nullable=False, default=AlertStatus.open, index=True)
     
     title = Column(String(500), nullable=False)
     description = Column(Text, nullable=False)

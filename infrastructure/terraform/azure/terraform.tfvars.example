@@ -1,0 +1,26 @@
+# FinShield AI — Azure Terraform example variable values
+# Copy to terraform.tfvars and fill in your values
+
+subscription_id = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+location        = "eastus"
+environment     = "dev"
+
+# Database
+db_admin_username = "finshieldadmin"
+db_admin_password = "CHANGE-ME-strong-password-123!"
+postgres_sku      = "Standard_D4ds_v5"    # 4 vCPU, 16GB RAM
+
+# Secrets  (generate with: openssl rand -hex 32)
+jwt_secret = "CHANGE-ME-generate-with-openssl-rand-hex-32"
+
+# AKS
+aks_kubernetes_version = "1.31"
+
+# Alerts
+ops_email = "ops@finshield.ai"
+
+tags = {
+  Team        = "Platform"
+  CostCenter  = "Engineering"
+  Owner       = "finshield-team"
+}

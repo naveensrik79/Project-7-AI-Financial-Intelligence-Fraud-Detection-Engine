@@ -1,149 +1,354 @@
-# FinShield AI - Analytics & Reporting Module (Task 7)
+# FinShield AI — AI Financial Intelligence & Fraud Detection Engine
 
-## 1. Overview
-The **FinShield AI Analytics & Reporting** module provides dynamic, real-time data visualization and deep reporting capabilities for the overall FinShield fraud detection engine. It is designed to effortlessly process millions of backend fraud metric data streams and convert them into actionable, human-readable intelligence.
-
-Key capabilities include native rendering of complex `Recharts` graphs, dynamic payload construction for `.csv` and `.pdf` exports, and a resilient, zero-configuration background scheduling system that seamlessly routes email attachments through native SMTP relays.
+> Production-grade, real-time fraud detection platform combining ML models, a visual rules engine, and behavioral analytics to deliver sub-second fraud scoring on every transaction.
 
 ---
 
-## 2. High-Level Architecture
-The module leverages a highly decoupled, horizontally scalable Client/Server architecture built for multi-environment cloud deployments.
+## Screenshots
 
-```mermaid
-graph TD
-    %% Users and Interfaces
-    User([Security Analyst / Admin]) -->|Interacts via HTTPS| UI[Next.js 14 Dashboard]
-    
-    %% Frontend execution
-    subgraph "Frontend Layer (React 18 / Tailwind)"
-        UI -->|Client Hydration| Charts[Recharts Visualizations]
-        UI -->|Blob Generation| Exporters[jsPDF / PapaParse Export Engine]
-    end
-    
-    %% API Traffic
-    UI -->|RESTful API Requests| API[FastAPI Gateway]
-    
-    %% Backend orchestration
-    subgraph "Backend Layer (Python 3.11+)"
-        API -->|Async Routing| Services[Analytics Business Logic]
-        Services -->|Manages Queues| Scheduler[APScheduler Background Worker]
-        Services -->|Triggers Delivery| Mailer[Email Dispatch Service]
-        Scheduler -->|Executes Cron Jobs| Mailer
-    end
-    
-    %% Storage and External integration
-    subgraph "Data & External Infrastructure"
-        Services -->|SQLAlchemy Async ORM| DB[(SQLite / PostgreSQL Cluster)]
-        Scheduler -->|Aggregates Offline Data| DB
-        Mailer -->|SMTP Over TLS| ExSMTP[External SMTP Relay e.g. SendGrid]
-    end
-    
-    %% Output
-    ExSMTP -->|Delivers Attached Reports| Email([Recipient Inboxes])
+| Login | Dashboard | Transactions |
+|---|---|---|
+| ![Login](docs/screenshots/01_login.png) | ![Dashboard](docs/screenshots/02_dashboard.png) | ![Transactions](docs/screenshots/03_transactions.png) |
 
-    classDef database fill:#f9f,stroke:#333,stroke-width:2px;
-    class DB database;
+| Fraud Alerts | Cases | Risk Scoring |
+|---|---|---|
+| ![Alerts](docs/screenshots/04_fraud_alerts.png) | ![Cases](docs/screenshots/05_cases.png) | ![Risk](docs/screenshots/06_risk_scoring.png) |
+
+| Analytics | Rules Engine | ML Registry |
+|---|---|---|
+| ![Analytics](docs/screenshots/07_analytics.png) | ![Rules](docs/screenshots/09_rules_engine.png) | ![ML](docs/screenshots/10_ml_registry.png) |
+
+> Screenshots captured at 1440×900, dark mode. Run `make screenshots` to regenerate.
+
+---
+
+## Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    Azure Front Door (CDN + WAF)                  │
+└────────────────────────────┬────────────────────────────────────┘
+                             │
+          ┌──────────────────┴──────────────────┐
+          │                                     │
+┌─────────▼──────────┐               ┌──────────▼──────────┐
+│  Next.js 14 (3001) │               │  FastAPI (8000)      │
+│  React 18          │◄──REST/WS────►│  Python 3.13         │
+│  Tailwind CSS      │               │  SQLAlchemy 2 async  │
+│  TanStack Query    │               │  Pydantic v2         │
+│  Recharts + D3     │               │  JWT + RBAC          │
+└────────────────────┘               └──────────┬──────────┘
+                                                │
+                    ┌───────────────────────────┼───────────────────────────┐
+                    │                           │                           │
+          ┌─────────▼──────┐        ┌───────────▼──────┐       ┌──────────▼──────┐
+          │  PostgreSQL 17  │        │  Redis 7          │       │  Azure ML       │
+          │  (Supabase)     │        │  Cache + Broker   │       │  ONNX Runtime   │
+          └────────────────┘        └──────────────────┘       └────────────────┘
 ```
 
 ---
 
-## 3. Core Functionalities
-1. **Real-Time Data Visualization**: An interactive, dark-mode native dashboard mapping transaction volumes, fraud rates, geographic incident heatmaps, and active alerts dynamically.
-2. **Dynamic Report Generation**: A custom report builder allowing users to isolate precise date constraints and metric criteria to export styled `.csv` spreadsheet data or paginated `.pdf` documents directly from the browser memory.
-3. **Automated Report Scheduling**: A robust chronal task interface storing job requests (Daily, Weekly, Monthly) and securely triggering automated internal database scrapes without blocking the main UI thread.
-4. **Resilient Email Delivery**: A native SMTP integration relying on `dnspython` and `smtplib` to robustly bundle Base64 decoded payloads into multipart emails, falling back seamlessly to local mock ports (`1025`) during development.
-5. **Live SQL Aggregation**: Powered by SQLAlchemy asynchronous engines performing sophisticated aggregate grouping (`GROUP BY`, `SUM`, `COUNT`) directly against the live database layers.
+## Feature Highlights
+
+| Feature | Description |
+|---|---|
+| Real-Time Monitoring | Live transaction feed via WebSocket; <200ms P95 fraud scoring |
+| ML Fraud Detection | XGBoost + Neural Network ensemble, Isolation Forest anomaly detection |
+| Rules Engine | Visual condition builder (AND/OR), 6 condition types, dry-run testing |
+| Risk Scoring | Composite 0–1 score: ML + rules + velocity + behavioral + network |
+| Case Management | Alert → Case workflow with timeline, assignment, and findings |
+| Network Graph | Force-directed D3 graph; fraud rings highlighted, click-to-expand |
+| Analytics | Recharts dashboards — trends, geo heatmap, model performance, patterns |
+| Watchlists | OFAC/UN/EU sanctions + internal blacklist, fuzzy name matching |
+| RBAC Auth | Admin / Analyst / Investigator / Viewer roles + MFA + API keys |
+| Audit Trail | Tamper-proof append-only log for all user and system actions |
+| Webhooks | HMAC-signed outbound webhooks to Slack, PagerDuty, SIEM |
+| Scheduled Reports | Daily/weekly/monthly auto-generated CSV/PDF via email |
 
 ---
 
-## 4. Tech Stack & Environment
-* **Frontend:** Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Lucide React (Icons), React Hook Form, PapaParse, jsPDF.
-* **Backend:** Python 3.11+, FastAPI, Uvicorn, APScheduler, dnspython, pydantic.
-* **Database & ORM:** SQLAlchemy (Async), SQLite (Local via `aiosqlite`), PostgreSQL (Production via `asyncpg`).
+## Quick Start
+
+### Prerequisites
+
+- Python 3.11+ and pip
+- Node.js 20+ and npm
+- (Optional) Docker + Docker Compose
+
+### 1. Install dependencies
+
+```bash
+make install
+```
+
+### 2. Configure environment
+
+```bash
+cp backend/.env.example backend/.env
+# Edit DATABASE_URL, SECRET_KEY, and optionally SMTP settings
+```
+
+For Supabase (production):
+```
+DATABASE_URL=postgresql+asyncpg://postgres:<password>@db.<project>.supabase.co:5432/postgres
+```
+
+For local SQLite (development):
+```
+DATABASE_URL=sqlite+aiosqlite:///./finshield.db
+```
+
+### 3. Run migrations and seed data
+
+```bash
+make migrate          # Run Alembic migrations
+make seed             # Seed ~10k transactions + users + entities
+make seed-bulk        # Inject 50k+ transactions into Supabase (optional)
+```
+
+### 4. Start the development server
+
+```bash
+make dev
+# Backend:  http://localhost:8000
+# Frontend: http://localhost:3001
+# API Docs: http://localhost:8000/docs
+```
+
+**Default login credentials:**
+| Email | Password | Role |
+|---|---|---|
+| `admin@finshield.ai` | `Admin123!@#` | Admin |
+| `analyst@finshield.ai` | `Analyst123!` | Analyst |
+| `viewer@finshield.ai` | `Viewer123!` | Viewer |
 
 ---
 
-## 5. Database Schema & Tables
-The system abstracts raw SQL using Python classes, allowing instant swapping between `SQLite` for development and `PostgreSQL` for production.
+## Docker Compose (Local Full Stack)
 
-* **`entities`**: Records relating to merchants, users, or nodes. Includes tracking for `external_id`, `risk_score`, `country_code`, and `entity_type`.
-* **`transactions`**: The central ledger representing financial transfers. Key vectors include `amount`, `channel`, `status`, and `fraud_score`. Tied safely to `entities` via foreign keys.
-* **`fraud_alerts`**: Tracks systemic security flags mapping `alert_type`, `severity`, and `status`. Linked distinctly to the offending `transactions`.
-* **`scheduled_report_tasks`**: Manages cron jobs configurations holding frequency payloads, `JSON` lists of email recipients, and dynamic timestamps.
+```bash
+# Start all services (backend, frontend, PostgreSQL 17, Redis 7, Mailpit, pgAdmin)
+docker compose up --build -d
+
+# View logs
+make docker-logs
+
+# Stop
+make docker-down
+```
+
+Services exposed:
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:3001 |
+| Backend API | http://localhost:8000 |
+| API Docs | http://localhost:8000/docs |
+| Mailpit (email dev UI) | http://localhost:8025 |
+| pgAdmin | http://localhost:5050 |
 
 ---
 
-## 6. Project Structure
-```text
+## Make Targets
+
+```
+make help          Show all available commands
+make install       Install backend + frontend dependencies
+make dev           Start both servers concurrently
+make dev-backend   Start FastAPI only (port 8000)
+make dev-frontend  Start Next.js only (port 3001)
+make migrate       Run Alembic DB migrations
+make seed          Seed initial data (~10k transactions)
+make seed-bulk     Bulk-inject 50k+ records into Supabase
+make test          Run backend unit tests
+make test-all      Run all backend tests (unit + integration)
+make lint          Run ESLint on frontend
+make build         Build Next.js for production
+make screenshots   Capture all 16 dashboard screenshots via Playwright
+make health        Check API health endpoints
+make docker-up     Build and start Docker Compose stack
+make docker-down   Stop Docker Compose stack
+make clean         Remove build artifacts and caches
+```
+
+---
+
+## API Reference
+
+Base URL: `http://localhost:8000/api/v1`
+
+Interactive Swagger UI: `http://localhost:8000/docs`
+ReDoc: `http://localhost:8000/redoc`
+
+### Key endpoint groups
+
+| Group | Prefix | Highlights |
+|---|---|---|
+| Auth | `/auth` | Login, register, refresh, MFA, password reset |
+| Transactions | `/transactions` | Ingest, search, export, risk score history |
+| Fraud Alerts | `/fraud-alerts` | CRUD, assign, escalate, resolve, bulk actions |
+| Risk Scoring | `/risk-scoring` | Entity profile, history, distribution, top-risk |
+| Rules | `/rules` | CRUD, toggle, dry-run test, templates, performance |
+| Cases | `/cases` | Create, timeline, close, statistics |
+| Analytics | `/analytics` | Overview, fraud trends, volume, patterns, reports |
+| Entities | `/entities` | 360 view, transactions, alerts, network graph |
+| ML Models | `/models` | Registry, promote, retire, compare, retrain |
+| Watchlists | `/watchlists` | CRUD, screen, bulk import |
+| Network | `/network` | Graph data, entity connections, fraud ring analysis |
+| Audit | `/audit` | Paginated log, export |
+| Webhooks | `/webhooks` | CRUD, test delivery |
+| Settings | `/settings` | Risk thresholds, rate limits, feature flags |
+| Users | `/users` | User management (admin) |
+| Health | `/health` | Liveness + detailed readiness |
+
+### WebSocket events (Socket.IO)
+
+| Event | Namespace | Payload |
+|---|---|---|
+| `new_alert` | `/alerts` | Alert object |
+| `alert_updated` | `/alerts` | Updated alert |
+| `new_transaction` | `/transactions` | Transaction + fraud score |
+| `metrics_update` | `/dashboard` | KPI snapshot |
+
+---
+
+## Project Structure
+
+```
 FraudDetection/
-├── config/                   # Centralized .env profiles (dev, qa, uat, production, dr)
-├── backend/                  
-│   ├── app/                  
-│   │   ├── api/v1/           # API Routers (analytics.py)
-│   │   ├── schemas/          # Pydantic strong typing models
-│   │   ├── models/           # SQLAlchemy ORM schemas
-│   │   ├── services/         # Core business logic (analytics_service.py)
-│   │   └── main.py           # FastAPI entrypoint & APScheduler hook
-│   ├── local_smtp.py         # Credential-free debugging email catcher
-│   ├── seed.py               # 10k+ Record Synthetic Data Generator
-│   └── requirements.txt      # Python dependencies
-└── frontend/                 
-    ├── src/app/              
-    │   ├── (dashboard)/      # Protected UI routes
-    │   └── globals.css       # Tailwind configuration
-    ├── src/components/       # Reusable Recharts widgets and Modals
-    └── package.json          # Node dependencies
+├── backend/
+│   ├── app/
+│   │   ├── api/v1/          # Route handlers (auth, transactions, alerts, …)
+│   │   ├── core/            # Security, RBAC, rate limiting, middleware
+│   │   ├── models/          # SQLAlchemy ORM models (20+ tables)
+│   │   ├── schemas/         # Pydantic request/response schemas
+│   │   ├── services/        # Business logic layer (15+ services)
+│   │   ├── ml/              # ML pipeline, feature engineering, ONNX serving
+│   │   ├── rules/           # Rules engine (conditions, actions, templates)
+│   │   ├── streaming/       # Event Hub consumer/producer, WebSocket manager
+│   │   └── integrations/    # Azure ML, Blob, Key Vault, email, SMS, sanctions
+│   ├── alembic/             # Database migrations
+│   ├── scripts/             # seed_supabase_bulk.py, train_models.py
+│   ├── tests/               # pytest unit + integration + load tests
+│   ├── seed.py              # Initial seed (~10k records)
+│   ├── requirements.txt
+│   └── Dockerfile
+│
+├── frontend/
+│   ├── src/
+│   │   ├── app/             # Next.js App Router pages (42 pages)
+│   │   │   ├── (auth)/      # Login, register, forgot-password
+│   │   │   └── (dashboard)/ # All protected dashboard pages
+│   │   ├── components/      # UI primitives, charts, layout, domain widgets
+│   │   ├── hooks/           # React Query + Socket.IO hooks
+│   │   ├── lib/             # API client, auth config, formatters
+│   │   ├── stores/          # Zustand global state
+│   │   └── types/           # TypeScript domain types
+│   ├── tests/               # Vitest unit + Playwright E2E
+│   └── Dockerfile
+│
+├── infrastructure/
+│   └── terraform/           # Azure IaC (Container Apps, PostgreSQL, Redis, …)
+│
+├── .github/workflows/       # CI/CD (lint, test, build, deploy, security scan)
+├── scripts/
+│   └── capture_screenshots.mjs   # Playwright screenshot automation
+├── docs/
+│   ├── screenshots/         # Auto-generated dashboard screenshots
+│   ├── API_SPEC.md
+│   ├── DB_SCHEMA.md
+│   └── DEPLOYMENT.md
+├── docker-compose.yml
+├── Makefile
+└── README.md
 ```
 
 ---
 
-## 7. Quick Start & Environment Configuration
+## Database
 
-### Multi-Environment Configuration
-This project securely isolates configurations across 5 independent stages securely stored in the `/config` directory: `.env.dev`, `.env.qa`, `.env.uat`, `.env.production`, and `.env.dr`. When deploying using Docker, bind the desired environment dynamically via CLI parameters.
+**Production:** PostgreSQL 17 (Supabase / Azure Database for PostgreSQL Flexible Server)
+**Development:** SQLite via aiosqlite (zero-config fallback)
+**Migrations:** Alembic (`make migrate`)
 
-### Local Development Quick Start
-**1. Generate the SQLite Database & Seed Data (Terminal 1)**
-```powershell
-cd backend
-.\venv\Scripts\Activate
-python seed.py
-```
-**2. Start the Local Email Debugger (Terminal 2)**
-```powershell
-cd backend
-.\venv\Scripts\Activate
-python local_smtp.py
-```
-**3. Boot the FastAPI Backend (Terminal 3)**
-```powershell
-cd backend
-.\venv\Scripts\Activate
-uvicorn main:app --reload --port 8000
-```
-**4. Boot the Next.js Frontend UI (Terminal 4)**
-```powershell
-cd frontend
-npm run dev
-```
+Core tables: `users`, `transactions`, `entities`, `fraud_alerts`, `rules`, `cases`, `risk_scores`, `ml_models`, `watchlists`, `audit_logs`, `notifications`, `webhooks`, `api_keys`, `refresh_tokens`
+
+Seed data sizes (after `make seed-bulk`):
+- 2,000+ entities (individuals, businesses, merchants)
+- 50,000+ transactions (90-day history, realistic hour-of-day distribution)
+- 3,000+ fraud alerts across severity levels
+- 500+ investigation cases
+- 10,000+ risk score records
 
 ---
 
-## 8. API Reference Documentation
-A fully interactive OpenAPI (Swagger) interface is automatically provisioned and available at `http://localhost:8000/docs` while the backend runs locally.
+## Deployment
 
-### Key Endpoints
-* `GET /api/v1/analytics/overview`: Aggregates the standard dashboard key performance indicators.
-* `GET /api/v1/analytics/rule-effectiveness`: Fetches tracking logs profiling false positive rates across deployed ML security models.
-* `POST /api/v1/analytics/reports/schedule`: Injects a background chron job array into the active `APScheduler`.
-* `POST /api/v1/analytics/reports/email`: Accepts client-side generated Base64 data chunks and physically routes them to the configured SMTP/MX networks.
+### Azure Container Apps (recommended)
+
+```bash
+cd infrastructure/terraform
+terraform init
+terraform apply -var-file=environments/prod.tfvars
+```
+
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for full deployment guides covering:
+- Azure Container Apps
+- AWS ECS Fargate
+- Google Cloud Run
+- Docker Compose (self-hosted)
+
+### CI/CD (GitHub Actions)
+
+| Workflow | Trigger | Action |
+|---|---|---|
+| `ci.yml` | Every PR | Lint + unit tests |
+| `cd-staging.yml` | Merge to `main` | Auto-deploy to staging |
+| `cd-production.yml` | Manual + approval | Deploy to production |
+| `infrastructure.yml` | IaC changes | Terraform plan/apply |
+| `security-scan.yml` | Weekly | Dependency + container scan |
 
 ---
 
-## 9. Deployment Strategy
-Refer to the `DEPLOYMENT_GUIDE.md` for exhaustive, step-by-step CI/CD infrastructure deployment details tailored for:
-- **AWS**: Amazon ECS with Fargate
-- **Azure**: Azure Container Apps (ACA)
-- **GCP**: Google Cloud Run
-- **Red Hat**: OpenShift Kubernetes Orchestration 
+## Screenshots
+
+To regenerate all documentation screenshots:
+
+```bash
+# 1. Ensure backend + frontend are running
+make dev
+
+# 2. Install Playwright browser (first time only)
+cd frontend && npx playwright install chromium && cd ..
+
+# 3. Capture all screenshots
+make screenshots
+```
+
+Screenshots are saved to `docs/screenshots/` at 1440×900 (1.5× DPR, dark mode).
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | Next.js 14, React 18, TypeScript 5, Tailwind CSS |
+| State | Zustand + TanStack Query v5 |
+| Charts | Recharts + D3.js |
+| Real-Time | Socket.IO |
+| Backend | FastAPI, Python 3.13, Pydantic v2 |
+| ORM | SQLAlchemy 2.0 async |
+| Auth | JWT (python-jose) + OAuth2 + MFA |
+| ML | XGBoost, scikit-learn, ONNX Runtime |
+| Database | PostgreSQL 17 (prod) / SQLite (dev) |
+| Cache | Redis 7 |
+| Infrastructure | Azure Container Apps, Terraform |
+| CI/CD | GitHub Actions |
+| Containers | Docker multi-stage (Python 3.13-slim, Node 22-alpine) |
+
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE) for details.

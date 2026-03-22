@@ -1,9 +1,10 @@
-from sqlalchemy import Column, String, Numeric, Enum, DateTime, ForeignKey, Boolean, Uuid
+from sqlalchemy import Column, String, Numeric, Enum, DateTime, ForeignKey, Boolean, Uuid, Text
 from sqlalchemy.orm import relationship
 import uuid
 import datetime
 import enum
 from ..db.database import Base
+from sqlalchemy.dialects.postgresql import INET
 
 class TransactionType(str, enum.Enum):
     payment = "payment"
@@ -44,13 +45,15 @@ class Transaction(Base):
     
     amount = Column(Numeric(18, 4), nullable=False)
     currency = Column(String(3), nullable=False)
-    transaction_type = Column(Enum(TransactionType), nullable=False, index=True)
-    channel = Column(Enum(Channel), nullable=False, index=True)
-    status = Column(Enum(TransactionStatus), nullable=False, index=True)
+    # Match existing Supabase enum type names to avoid enum cast failures.
+    transaction_type = Column(Enum(TransactionType, name="txn_type_enum"), nullable=False, index=True)
+    channel = Column(Enum(Channel, name="channel_enum"), nullable=False, index=True)
+    status = Column(Enum(TransactionStatus, name="txn_status_enum"), nullable=False, index=True)
     
     merchant_category_code = Column(String(4))
-    description = Column(String)
-    ip_address = Column(String(45))
+    description = Column(Text)
+    # Supabase schema uses INET for ip_address (matches Postgres inet type).
+    ip_address = Column(INET, nullable=True)
     device_fingerprint = Column(String(255))
     
     geolocation_lat = Column(Numeric(10, 7))
@@ -59,7 +62,7 @@ class Transaction(Base):
     card_present = Column(Boolean)
     
     fraud_score = Column(Numeric(5, 4))
-    risk_level = Column(Enum(RiskLevel))
+    risk_level = Column(Enum(RiskLevel, name="risk_level_enum"))
     
     processed_at = Column(DateTime(timezone=True), nullable=False)
     created_at = Column(DateTime(timezone=True), default=datetime.datetime.utcnow, index=True)

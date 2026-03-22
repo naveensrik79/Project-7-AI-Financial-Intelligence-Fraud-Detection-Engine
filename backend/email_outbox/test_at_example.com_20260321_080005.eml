@@ -1,0 +1,37 @@
+Subject:
+ FinShield AI - Your Requested Report (FinShield_Report_20260321120001.csv)
+From: reports@finshield-analytics.com
+To: test@example.com
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============2966830247081055517=="
+
+--===============2966830247081055517==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Hello,
+
+Please find attached the report you requested from the FinShield AI Analytics=
+ Dashboard: FinShield_Report_20260321120001.csv
+
+Best regards,
+The FinShield AI System
+
+--===============2966830247081055517==
+Content-Type: text/csv
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment;
+ filename="FinShield_Report_20260321120001.csv"
+MIME-Version: 1.0
+
+c2VjdGlvbix0aW1lc3RhbXAsbWV0cmljLHZhbHVlCmRvY3VtZW50X21ldGEsLGdlbmVyYXRlZF9h
+dCwyMDI2LTAzLTIxIDEyOjAwIFVUQwpkb2N1bWVudF9tZXRhLCxyZXBvcnRpbmdfcGVyaW9kLDIw
+MjYtMDMtMjBfdG9fMjAyNi0wMy0yMQpkb2N1bWVudF9tZXRhLCxzZWN0aW9uc19pbmNsdWRlZCxE
+YXNoYm9hcmQgU3VtbWFyeQpzZWN0aW9uX2hlYWRpbmcsZGFzaGJvYXJkX3N1bW1hcnksdGl0bGUs
+RGFzaGJvYXJkIFN1bW1hcnkKZGFzaGJvYXJkX3N1bW1hcnksMjAyNi0wMy0yMSx0cmFuc2FjdGlv
+bnMsMjgxOTIKZGFzaGJvYXJkX3N1bW1hcnksMjAyNi0wMy0yMSxmcmF1ZF9yYXRlLDAuMDI5Mzcw
+MDM0MDUyMjEzMzkzCmRhc2hib2FyZF9zdW1tYXJ5LDIwMjYtMDMtMjEsYWxlcnRzLDgwNwpkYXNo
+Ym9hcmRfc3VtbWFyeSwyMDI2LTAzLTIxLGF2Z19mcmF1ZF9zY29yZSwwLjIyNDY0ODQzNTcyNjQ0
+NzIyCg==
+
+--===============2966830247081055517==--

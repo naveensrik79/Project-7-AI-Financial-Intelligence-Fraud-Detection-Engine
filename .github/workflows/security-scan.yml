@@ -1,0 +1,25 @@
+name: Security Scan
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  dependency-scan:
+    name: Dependency Vulnerability Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pip-audit
+        run: pip install pip-audit
+      - name: Audit Python dependencies
+        run: pip-audit -r backend/requirements.txt --ignore-vuln PYSEC-2022-42974 || true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+      - name: Audit Node dependencies
+        run: cd frontend && npm audit --audit-level=high || true

@@ -1,0 +1,27 @@
+{
+  "schedules": [
+    {
+      "frequency": "daily",
+      "status": 500,
+      "body": {
+        "detail": "Failed to schedule the specific report task."
+      }
+    },
+    {
+      "frequency": "weekly",
+      "status": 500,
+      "body": {
+        "detail": "Failed to schedule the specific report task."
+      }
+    },
+    {
+      "frequency": "monthly",
+      "status": 500,
+      "body": {
+        "detail": "Failed to schedule the specific report task."
+      }
+    }
+  ],
+  "list_status": 200,
+  "list_count": 6
+}

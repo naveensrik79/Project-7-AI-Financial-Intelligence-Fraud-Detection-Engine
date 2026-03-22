@@ -1,5 +1,124 @@
-from fastapi import APIRouter
-from app.api.v1 import analytics
+from fastapi import APIRouter, Depends
+
+from app.api.v1 import (
+    analytics,
+    api_keys,
+    audit,
+    auth,
+    cases,
+    entities,
+    fraud_alerts,
+    health,
+    models,
+    network,
+    notifications,
+    risk_scoring,
+    rules,
+    settings,
+    transactions,
+    users,
+    webhooks,
+    watchlists,
+)
+
+from app.api.audit_dependencies import audit_request_logger
 
 api_router = APIRouter()
-api_router.include_router(analytics.router, prefix="/analytics", tags=["analytics"])
+api_router.include_router(
+    analytics.router,
+    prefix="/analytics",
+    tags=["analytics"],
+    dependencies=[Depends(audit_request_logger)],
+)
+api_router.include_router(auth.router, prefix="/auth", tags=["auth"])
+api_router.include_router(health.router, prefix="/health", tags=["health"])
+api_router.include_router(
+    api_keys.router,
+    prefix="/api-keys",
+    tags=["api-keys"],
+    dependencies=[Depends(audit_request_logger)],
+)
+api_router.include_router(
+    users.router,
+    prefix="/users",
+    tags=["users"],
+    dependencies=[Depends(audit_request_logger)],
+)
+api_router.include_router(
+    transactions.router,
+    prefix="/transactions",
+    tags=["transactions"],
+    dependencies=[Depends(audit_request_logger)],
+)
+api_router.include_router(
+    fraud_alerts.router,
+    prefix="/fraud-alerts",
+    tags=["fraud-alerts"],
+    dependencies=[Depends(audit_request_logger)],
+)
+api_router.include_router(
+    risk_scoring.router,
+    prefix="/risk-scoring",
+    tags=["risk-scoring"],
+    dependencies=[Depends(audit_request_logger)],
+)
+api_router.include_router(
+    rules.router,
+    prefix="/rules",
+    tags=["rules"],
+    dependencies=[Depends(audit_request_logger)],
+)
+api_router.include_router(
+    cases.router,
+    prefix="/cases",
+    tags=["cases"],
+    dependencies=[Depends(audit_request_logger)],
+)
+api_router.include_router(
+    entities.router,
+    prefix="/entities",
+    tags=["entities"],
+    dependencies=[Depends(audit_request_logger)],
+)
+api_router.include_router(
+    models.router,
+    prefix="/models",
+    tags=["models"],
+    dependencies=[Depends(audit_request_logger)],
+)
+api_router.include_router(
+    watchlists.router,
+    prefix="/watchlists",
+    tags=["watchlists"],
+    dependencies=[Depends(audit_request_logger)],
+)
+api_router.include_router(
+    notifications.router,
+    prefix="/notifications",
+    tags=["notifications"],
+    dependencies=[Depends(audit_request_logger)],
+)
+api_router.include_router(
+    audit.router,
+    prefix="/audit",
+    tags=["audit"],
+    dependencies=[Depends(audit_request_logger)],
+)
+api_router.include_router(
+    settings.router,
+    prefix="/settings",
+    tags=["settings"],
+    dependencies=[Depends(audit_request_logger)],
+)
+api_router.include_router(
+    network.router,
+    prefix="/network",
+    tags=["network"],
+    dependencies=[Depends(audit_request_logger)],
+)
+api_router.include_router(
+    webhooks.router,
+    prefix="/webhooks",
+    tags=["webhooks"],
+    dependencies=[Depends(audit_request_logger)],
+)

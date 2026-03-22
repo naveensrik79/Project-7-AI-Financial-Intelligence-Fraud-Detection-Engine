@@ -1,0 +1,15 @@
+From: alerts@finshield.local
+To: admin@finshield.local
+Subject: Alert new_alert: Fraud suspicion detected
+Content-Type: text/plain; charset=utf-8
+
+Alert 4640130f-757f-4e56-825f-189744fa6a7b (high) event=new_alert.
+
+{
+  "event": "new_alert",
+  "alert_id": "4640130f-757f-4e56-825f-189744fa6a7b",
+  "severity": "high",
+  "status": "open",
+  "transaction_id": "fe731ac5-fcc2-4b31-be02-136776d89e2c",
+  "entity_id": "4de48fa1-8d3f-4ecc-8cb3-d95abcebcd91"
+}

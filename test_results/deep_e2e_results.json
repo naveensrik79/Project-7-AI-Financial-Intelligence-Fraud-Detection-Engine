@@ -1,0 +1,192 @@
+{
+  "started_at": "2026-03-21T15:08:54.648566+00:00",
+  "api_base": "http://127.0.0.1:8000/api/v1",
+  "web_base": "http://127.0.0.1:3001",
+  "checks": [
+    {
+      "name": "frontend:/",
+      "status": "pass",
+      "detail": "reachable",
+      "timestamp": "2026-03-21T15:08:57.352322+00:00"
+    },
+    {
+      "name": "frontend:/login",
+      "status": "pass",
+      "detail": "reachable",
+      "timestamp": "2026-03-21T15:08:58.450917+00:00"
+    },
+    {
+      "name": "frontend:/dashboard",
+      "status": "pass",
+      "detail": "reachable",
+      "timestamp": "2026-03-21T15:09:02.343787+00:00"
+    },
+    {
+      "name": "frontend:/transactions",
+      "status": "pass",
+      "detail": "reachable",
+      "timestamp": "2026-03-21T15:09:02.683459+00:00"
+    },
+    {
+      "name": "frontend:/fraud-alerts",
+      "status": "pass",
+      "detail": "reachable",
+      "timestamp": "2026-03-21T15:09:02.996853+00:00"
+    },
+    {
+      "name": "frontend:/cases",
+      "status": "pass",
+      "detail": "reachable",
+      "timestamp": "2026-03-21T15:09:03.322524+00:00"
+    },
+    {
+      "name": "frontend:/analytics",
+      "status": "pass",
+      "detail": "reachable",
+      "timestamp": "2026-03-21T15:09:04.947419+00:00"
+    },
+    {
+      "name": "frontend:/reports",
+      "status": "pass",
+      "detail": "reachable",
+      "timestamp": "2026-03-21T15:09:05.293656+00:00"
+    },
+    {
+      "name": "frontend:/ml-registry",
+      "status": "pass",
+      "detail": "reachable",
+      "timestamp": "2026-03-21T15:09:05.634585+00:00"
+    },
+    {
+      "name": "frontend:/watchlists",
+      "status": "pass",
+      "detail": "reachable",
+      "timestamp": "2026-03-21T15:09:05.964485+00:00"
+    },
+    {
+      "name": "frontend:/network-graph",
+      "status": "pass",
+      "detail": "reachable",
+      "timestamp": "2026-03-21T15:09:06.359647+00:00"
+    },
+    {
+      "name": "frontend:/settings",
+      "status": "pass",
+      "detail": "reachable",
+      "timestamp": "2026-03-21T15:09:06.714619+00:00"
+    },
+    {
+      "name": "backend:auth/login",
+      "status": "pass",
+      "detail": "login successful",
+      "timestamp": "2026-03-21T15:09:08.171636+00:00"
+    },
+    {
+      "name": "backend:entities/list",
+      "status": "pass",
+      "detail": "loaded 80 entities",
+      "timestamp": "2026-03-21T15:09:08.426213+00:00"
+    },
+    {
+      "name": "backend:watchlists/import",
+      "status": "pass",
+      "detail": "csv imported",
+      "timestamp": "2026-03-21T15:09:08.631801+00:00",
+      "extra": {
+        "created": 2
+      }
+    },
+    {
+      "name": "backend:watchlists/screen",
+      "status": "pass",
+      "detail": "screen endpoint working",
+      "timestamp": "2026-03-21T15:09:08.918687+00:00"
+    },
+    {
+      "name": "backend:watchlists/bulk-screen",
+      "status": "pass",
+      "detail": "bulk screen endpoint working",
+      "timestamp": "2026-03-21T15:09:17.482356+00:00"
+    },
+    {
+      "name": "backend:transactions/ingest",
+      "status": "pass",
+      "detail": "inserted streaming and batch traffic",
+      "timestamp": "2026-03-21T15:09:39.054698+00:00"
+    },
+    {
+      "name": "backend:dashboard/mode-signal",
+      "status": "pass",
+      "detail": "mode computable from channel volume: online",
+      "timestamp": "2026-03-21T15:09:40.594426+00:00",
+      "extra": {
+        "online_total": 33904.0,
+        "batch_total": 17366.0
+      }
+    },
+    {
+      "name": "backend:network-graph",
+      "status": "pass",
+      "detail": "medium/high graph populated",
+      "timestamp": "2026-03-21T15:09:41.027678+00:00",
+      "extra": {
+        "medium_edges": 27,
+        "high_edges": 25
+      }
+    },
+    {
+      "name": "backend:/analytics/overview",
+      "status": "pass",
+      "detail": "ok",
+      "timestamp": "2026-03-21T15:09:41.423722+00:00"
+    },
+    {
+      "name": "backend:/analytics/fraud-trends?period=daily",
+      "status": "pass",
+      "detail": "ok",
+      "timestamp": "2026-03-21T15:09:41.650771+00:00"
+    },
+    {
+      "name": "backend:/analytics/model-performance",
+      "status": "pass",
+      "detail": "ok",
+      "timestamp": "2026-03-21T15:09:41.824168+00:00"
+    },
+    {
+      "name": "backend:/analytics/rule-effectiveness",
+      "status": "pass",
+      "detail": "ok",
+      "timestamp": "2026-03-21T15:09:42.007306+00:00"
+    },
+    {
+      "name": "backend:/fraud-alerts?page=1&page_size=50",
+      "status": "pass",
+      "detail": "ok",
+      "timestamp": "2026-03-21T15:09:42.293974+00:00"
+    },
+    {
+      "name": "backend:/cases?page=1&page_size=50",
+      "status": "pass",
+      "detail": "ok",
+      "timestamp": "2026-03-21T15:09:42.731599+00:00"
+    },
+    {
+      "name": "backend:/models?page=1&page_size=50",
+      "status": "pass",
+      "detail": "ok",
+      "timestamp": "2026-03-21T15:09:42.975136+00:00"
+    },
+    {
+      "name": "backend:/settings",
+      "status": "pass",
+      "detail": "ok",
+      "timestamp": "2026-03-21T15:09:43.282234+00:00"
+    }
+  ],
+  "finished_at": "2026-03-21T15:09:43.282338+00:00",
+  "summary": {
+    "passed": 28,
+    "failed": 0,
+    "total": 28
+  }
+}

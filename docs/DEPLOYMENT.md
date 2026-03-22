@@ -59,6 +59,7 @@ This document summarizes the Azure topology, container apps, and CI/CD. Full det
 - **Prerequisites:** Node.js 20+, Python 3.12+, Poetry, Docker, Azure CLI (optional).  
 - **Start:** `docker-compose up -d` (PostgreSQL, Redis, Event Hub emulator, MailHog); backend: `poetry install`, `alembic upgrade head`, `seed_data.py`, `uvicorn app.main:app --reload --port 8000`; frontend: `npm install`, `npm run dev`.  
 - **Env:** Backend `.env`: DATABASE_URL, REDIS_URL, JWT_SECRET, EVENT_HUB_CONNECTION_STRING, AZURE_STORAGE_CONNECTION_STRING, ML_MODEL_PATH, SMTP_*. Frontend `.env.local`: NEXT_PUBLIC_API_URL, NEXT_PUBLIC_WS_URL, NEXTAUTH_URL, NEXTAUTH_SECRET.  
+- **F11 (auth):** Backend — `JWT_ACCESS_TOKEN_EXPIRE_MINUTES`, `JWT_REFRESH_TOKEN_EXPIRE_DAYS`, `MFA_PENDING_TOKEN_EXPIRE_MINUTES`, `MAX_FAILED_LOGINS`, `LOCKOUT_MINUTES`, password policy flags (`PASSWORD_REQUIRE_*`, `PASSWORD_HISTORY_COUNT`), Azure OIDC (`AZURE_AD_TENANT_ID`, `AZURE_AD_CLIENT_ID`, optional `AZURE_AD_ROLE_CLAIM`). Frontend — `NEXT_PUBLIC_AZURE_AD_TENANT_ID`, `NEXT_PUBLIC_AZURE_AD_CLIENT_ID`, `NEXT_PUBLIC_AZURE_REDIRECT_URI` (for MSAL popup → `POST /auth/azure`). See `backend/.env.example`, `frontend/.env.local.example`, and `docs/API_SPEC.md` (F11 appendix).  
 - **Makefile:** `make dev`, `make backend`, `make frontend`, `make db-migrate`, `make db-seed`, `make test`, `make lint`, `make build`, `make train-models`, `make docs`.
 
 ---
@@ -72,3 +73,59 @@ This document summarizes the Azure topology, container apps, and CI/CD. Full det
 ---
 
 *For exact Terraform modules, SKUs, and env vars see CLAUDE.md and `infrastructure/terraform/`.*
+
+---
+
+## Multi-Cloud Deployment (AWS, GCP, OpenShift)
+
+The repository now includes Terraform starters at:
+
+- `infrastructure/terraform/aws`
+- `infrastructure/terraform/gcp`
+- `infrastructure/terraform/openshift`
+
+### Common container workflow
+
+1. Build images:
+   - `docker build -t finshield-backend:latest ./backend`
+   - `docker build -t finshield-frontend:latest ./frontend`
+2. Provision infra with Terraform (`init`, `plan`, `apply`).
+3. Push images to cloud registry.
+4. Set runtime secrets (DB URL, Redis URL, JWT) in cloud secret manager.
+5. Run migrations and seed:
+   - `python -m alembic upgrade head`
+   - `python seed.py`
+6. Deploy backend/frontend/worker/stream workloads.
+7. Validate health:
+   - `/api/v1/health`
+   - dashboard WebSocket status
+   - analytics endpoints.
+
+### AWS notes
+
+- Baseline resources in starter: ECR repos, CloudWatch log group, RDS PostgreSQL.
+- Fill `terraform.tfvars` in `infrastructure/terraform/aws` before apply.
+
+### GCP notes
+
+- Baseline resources in starter: Artifact Registry repos, Cloud SQL PostgreSQL.
+- Fill `terraform.tfvars` in `infrastructure/terraform/gcp` before apply.
+
+### OpenShift notes
+
+- Baseline resources in starter: namespace, app secret, backend deployment/service.
+- Fill `terraform.tfvars` in `infrastructure/terraform/openshift` before apply.
+
+### ML pipeline execution (all clouds)
+
+After infrastructure and app rollout, execute ML pipeline in order:
+
+1. Feature/data preparation job (`backend/scripts/train_models.py` or your training entrypoint)
+2. Model training and evaluation
+3. Artifact publish (registry/blob/object storage)
+4. Model registration (DB + model registry)
+5. Promote active model via API/UI
+6. Validate:
+   - `GET /api/v1/analytics/model-performance`
+   - `GET /api/v1/models`
+   - dashboard model cards/charts
